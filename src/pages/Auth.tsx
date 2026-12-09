@@ -34,19 +34,19 @@ export default function Auth() {
         lines={mode === "in" ? ["Welcome", <em key="b">back.</em>] : ["Create", <em key="a">account.</em>]} />
       <form onSubmit={submit} className="max-w-md space-y-6 md:pt-6">
         {!supabaseReady && (
-          <p className="border border-flame p-4 text-sm text-flame">
+          <p className="border border-brick p-4 text-sm text-brick">
             Sign-in isn't connected yet. Connect Supabase in Lovable (or set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY).
           </p>
         )}
         <label className="block">
           <span className="label">Email</span>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-            className="mt-2 w-full border-b border-ink bg-transparent py-2 text-xl outline-none focus:border-flame" />
+            className="mt-2 w-full border-b border-line bg-transparent py-2 text-xl outline-none focus:border-blurple" />
         </label>
         <label className="block">
           <span className="label">Password</span>
           <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
-            className="mt-2 w-full border-b border-ink bg-transparent py-2 text-xl outline-none focus:border-flame" />
+            className="mt-2 w-full border-b border-line bg-transparent py-2 text-xl outline-none focus:border-blurple" />
         </label>
         {msg && <p role="status" className="text-sm">{msg}</p>}
         <button disabled={busy || !supabaseReady} className="btn btn-ink w-full disabled:opacity-40">

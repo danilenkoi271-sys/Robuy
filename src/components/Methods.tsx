@@ -1,53 +1,84 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { METHODS, eur } from "@/lib/pricing";
-import { Lines, Reveal } from "@/lib/motion";
+import { Lines, Reveal, Tilt, gsap } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
+import { Coin } from "./Icons";
 
+const skin: Record<string, { bg: string; fg: string; stud: string }> = {
+  bt: { bg: "#E2231A", fg: "#fff", stud: "#ff5a4f" },
+  at: { bg: "#0D69AC", fg: "#fff", stud: "#3f9be0" },
+  ingame: { bg: "#23A55A", fg: "#fff", stud: "#4fd388" },
+  plus: { bg: "#F5CD30", fg: "#1A1B1E", stud: "#ffe36e" },
+};
+
+/** Desktop: the section pins and the cards slide sideways as you scroll. Mobile: plain stack. */
 export function Methods() {
   const { user } = useAuth();
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const t = track.current!;
+      const dist = () => t.scrollWidth - window.innerWidth;
+      const slide = gsap.to(t, {
+        x: () => -dist(), ease: "none",
+        scrollTrigger: { trigger: section.current, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1 },
+      });
+      gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", transformOrigin: "left", scrollTrigger: { trigger: section.current, start: "top top", end: () => "+=" + dist(), scrub: 0.7 } });
+      gsap.utils.toArray<HTMLElement>(".mcard").forEach((c, i) => {
+        gsap.fromTo(c, { y: 120, rotate: i % 2 ? -7 : 7, scale: 0.88 }, {
+          y: 0, rotate: 0, scale: 1, ease: "power2.out",
+          scrollTrigger: { trigger: c, containerAnimation: slide, start: "left 98%", end: "left 55%", scrub: true },
+        });
+        gsap.to(c.querySelector(".mcoin"), { rotate: 360, ease: "none", scrollTrigger: { trigger: c, containerAnimation: slide, start: "left 100%", end: "right 0%", scrub: true } });
+      });
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section id="methods" className="border-t border-ink py-24 md:py-36">
-      <div className="wrap grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
-            <Reveal className="label mb-5">Purchase options</Reveal>
-            <Lines className="display text-5xl md:text-7xl" lines={["Choose how", "you want it", <em key="d">delivered.</em>]} />
-            <Reveal delay={0.2} className="mt-8 max-w-sm text-mute">
-              <p>Four straightforward options. Every price is shown per 1,000 Robux before you order.</p>
-            </Reveal>
-          </div>
+    <section id="methods" ref={section} className="relative lg:h-screen lg:overflow-hidden">
+      <div ref={track} className="flex flex-col gap-10 px-5 py-24 md:px-10 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-10 lg:py-0 lg:pl-[max(2.5rem,calc((100vw-1280px)/2+2.5rem))] lg:pr-[10vw]">
+        <div className="lg:w-[min(30vw,440px)] lg:shrink-0">
+          <Reveal className="label mb-5 flex items-center gap-2"><Coin className="h-5 w-5" /> Purchase options</Reveal>
+          <Lines className="display text-5xl md:text-7xl" lines={["Choose how", "you want it", <em key="d">delivered.</em>]} />
+          <Reveal delay={0.2} className="mt-7 max-w-sm text-mute">
+            <p>Four straightforward options. Every price is shown per 1,000 Robux before you order.</p>
+          </Reveal>
+          <p className="label mt-10 hidden items-center gap-3 lg:flex">Scroll <span aria-hidden>→</span></p>
         </div>
 
-        <ul className="lg:col-span-8 border-t border-ink">
-          {METHODS.map((m) => (
-            <Reveal as="li" key={m.id} y={36} className="border-b border-ink">
-              <Link
-                to={user ? `/order/${m.id}` : "/auth"}
-                className="group grid grid-cols-[auto_1fr] gap-x-6 gap-y-4 py-8 md:grid-cols-[3rem_1fr_auto] md:items-center md:py-10 transition-colors hover:bg-paper2 md:-mx-4 md:px-4"
-              >
-                <span className="font-mono text-sm text-mute pt-2 md:pt-0">{m.no}</span>
-                <div>
-                  <div className="flex items-baseline gap-4">
-                    <h3 className="display text-4xl md:text-5xl">{m.name}</h3>
-                    <span className="font-mono text-xs tracking-wider text-flame">{m.code}</span>
+        {METHODS.map((m) => {
+          const s = skin[m.id];
+          return (
+            <div key={m.id} className="mcard lg:w-[400px] lg:shrink-0">
+              <Tilt max={7}>
+                <Link to={user ? `/order/${m.id}` : "/auth"} className="group block overflow-hidden rounded-3xl border border-line bg-panel shadow-[0_10px_0_#111214] transition-shadow">
+                  <div className="studs relative h-48 overflow-hidden" style={{ background: s.bg, color: s.fg, ["--stud" as string]: s.stud }}>
+                    <span className="absolute left-6 top-5 font-display text-6xl font-black opacity-90">{m.no}</span>
+                    <span className="absolute right-5 top-5 rounded-full bg-night/85 px-3 py-1 font-display text-xs font-bold tracking-wider text-white">{m.code}</span>
+                    <span className="mcoin absolute -bottom-10 -right-6 block h-44 w-44 opacity-90"><Coin className="h-full w-full" /></span>
                   </div>
-                  <p className="mt-3 max-w-md text-mute">{m.blurb}</p>
-                </div>
-                <div className="col-start-2 md:col-start-auto flex items-end justify-between gap-8 md:flex-col md:items-end md:gap-3">
-                  <div className="text-right">
-                    <span className="display text-4xl md:text-5xl">{eur(m.rate)}</span>
-                    <span className="font-mono text-xs text-mute"> / 1,000 R$</span>
+                  <div className="p-7">
+                    <h3 className="display text-4xl">{m.name}</h3>
+                    <p className="mt-3 min-h-[5.5rem] text-mute">{m.blurb}</p>
+                    <div className="mt-6 flex items-end justify-between border-t border-line pt-5">
+                      <div><span className="font-display text-4xl font-black">{eur(m.rate)}</span><span className="text-sm text-mute"> / 1,000 R$</span></div>
+                    </div>
+                    <span className="btn btn-ink mt-5 w-full">Start order <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5">→</span></span>
                   </div>
-                  <span className="flex items-center gap-2 text-[15px] font-medium">
-                    Start order
-                    <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
+                </Link>
+              </Tilt>
+            </div>
+          );
+        })}
+        <div className="hidden w-[4vw] shrink-0 lg:block" />
       </div>
+      <div className="absolute inset-x-0 bottom-8 hidden px-10 lg:block"><div className="mx-auto h-1.5 max-w-[1200px] overflow-hidden rounded-full bg-panel"><div ref={bar} className="h-full origin-left bg-gold" /></div></div>
     </section>
   );
 }

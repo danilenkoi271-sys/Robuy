@@ -9,8 +9,9 @@ import { Cta } from "@/components/Cta";
 export default function Home() {
   return (
     <>
-      <Ticker />
+      <div className="h-[68px]" />
       <Hero />
+      <Ticker />
       <Methods />
       <How />
       <Assurances />

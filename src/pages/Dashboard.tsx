@@ -36,13 +36,13 @@ export default function Dashboard() {
       </div>
       <p className="mt-4 text-mute">{user.email} · private order history</p>
 
-      <Reveal stagger={0.08} className="mt-14 border-t border-ink">
+      <Reveal stagger={0.08} className="mt-14 border-t border-line">
         {busy && <p className="py-8 text-mute">Loading…</p>}
         {!busy && rows.length === 0 && <p className="py-8 text-mute">No orders yet. Start one from the purchase options.</p>}
         {rows.map((r) => {
           const at = STEPS.indexOf(r.status);
           return (
-            <div key={r.id} className="grid gap-6 border-b border-ink py-7 md:grid-cols-[1fr_auto_1fr] md:items-center">
+            <div key={r.id} className="grid gap-6 border-b border-line py-7 md:grid-cols-[1fr_auto_1fr] md:items-center">
               <div>
                 <div className="display text-3xl">{getMethod(r.method).name}</div>
                 <div className="font-mono text-xs text-mute mt-1">#{r.id.slice(0, 8)} · {new Date(r.created_at).toLocaleDateString()}</div>
@@ -50,9 +50,9 @@ export default function Dashboard() {
               <div className="font-mono text-sm md:text-right">{num(r.amount)} R$ · {eur(r.total_eur)}</div>
               <div>
                 <div className="flex gap-1">
-                  {STEPS.map((s, i) => <i key={s} className={`h-1 flex-1 ${i <= at ? "bg-flame" : "bg-rule"}`} />)}
+                  {STEPS.map((s, i) => <i key={s} className={`h-1 flex-1 ${i <= at ? "bg-ok" : "bg-line"}`} />)}
                 </div>
-                <div className="label mt-2 !text-ink">{LABEL[r.status] ?? r.status}</div>
+                <div className="label mt-2 !text-snow">{LABEL[r.status] ?? r.status}</div>
               </div>
             </div>
           );

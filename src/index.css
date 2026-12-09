@@ -3,42 +3,72 @@
 @tailwind utilities;
 
 @layer base {
-  html { background: theme(colors.paper); }
+  html { background: theme(colors.night); }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
-    font-size: 17px;
-    line-height: 1.55;
+    @apply bg-night text-snow font-sans antialiased overflow-x-hidden;
+    font-size: 17px; line-height: 1.55;
+    /* Roblox baseplate studs */
+    background-image: radial-gradient(circle at 14px 14px, rgba(255,255,255,.045) 0 4px, transparent 5px);
+    background-size: 28px 28px;
   }
-  ::selection { background: theme(colors.flame); color: theme(colors.paper); }
-  :focus-visible { outline: 2px solid theme(colors.flame); outline-offset: 3px; }
-  input { font: inherit; }
+  ::selection { background: theme(colors.blurple); color: white; }
+  :focus-visible { outline: 3px solid theme(colors.gold); outline-offset: 3px; }
+  input, textarea { font: inherit; }
 }
 
 @layer components {
-  .label { @apply font-mono text-[11px] uppercase tracking-[0.14em] text-mute; }
+  .label { @apply font-display text-[12px] font-bold uppercase tracking-[0.12em] text-mute; }
   .wrap { @apply mx-auto w-full max-w-[1280px] px-5 md:px-10; }
-  .display { @apply font-display font-normal tracking-[-0.02em]; line-height: 0.95; }
+  .display { @apply font-display font-black tracking-[-0.03em]; line-height: 0.95; }
+  .display em { font-style: normal; color: theme(colors.blurple); }
+
+  /* chunky Roblox-style buttons with a bottom lip */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-medium transition-colors duration-200;
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-display text-[15px] font-bold transition-transform duration-150;
+    transform: translateY(0);
   }
-  .btn-ink { @apply bg-ink text-paper hover:bg-flame; }
-  .btn-line { @apply border border-ink text-ink hover:bg-ink hover:text-paper; }
+  .btn:active { transform: translateY(4px); box-shadow: none !important; }
+  .btn-ink { @apply bg-blurple text-white; box-shadow: 0 4px 0 theme(colors.blurple2); }
+  .btn-ink:hover { @apply bg-[#6a76f5]; }
+  .btn-line { @apply bg-panel text-snow; box-shadow: 0 4px 0 #1E1F22; }
+  .btn-line:hover { @apply bg-line; }
+  .btn-ok { @apply bg-ok text-white; box-shadow: 0 4px 0 #1a7a43; }
+
+  /* LEGO / Roblox studs along the top edge of an element */
+  .studs { position: relative; }
+  .studs::before {
+    content: ""; position: absolute; left: 14px; right: 14px; top: -9px; height: 10px;
+    background: radial-gradient(circle at 50% 100%, var(--stud, currentColor) 0 62%, transparent 64%) 0 0 / 30px 10px repeat-x;
+    filter: brightness(1.12);
+  }
 }
 
-/* line-mask reveal helper: GSAP animates the inner span */
-.mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* line-mask reveal helper */
+.mask { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
 .mask > span { display: inline-block; will-change: transform; }
+.char { display: inline-block; will-change: transform; }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee-track { animation: marquee 38s linear infinite; }
+.marquee-track { animation: marquee 30s linear infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.caret { animation: blink 1s steps(1) infinite; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.dot { animation: bob 1s ease-in-out infinite; }
 
-.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s cubic-bezier(.2,.7,.2,1); }
+.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.7,.2,1); }
 .faq-panel[data-open="true"] { grid-template-rows: 1fr; }
 .faq-panel > div { overflow: hidden; }
 
+/* css 3D cube */
+.cube { transform-style: preserve-3d; }
+.cube > i { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; border: 3px solid rgba(0,0,0,.25); }
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
+  .marquee-track, .caret, .dot { animation: none; }
+  .pop { animation: none; }
   .faq-panel { transition: none; }
 }

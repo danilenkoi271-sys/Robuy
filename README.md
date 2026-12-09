@@ -1,6 +1,6 @@
 # RoBuy
 
-Vite + React + TypeScript + Tailwind. Scroll motion via GSAP ScrollTrigger and Lenis (both respect `prefers-reduced-motion`).
+Vite + React + TypeScript + Tailwind. Roblox-brick + Discord-chat theme. Scroll motion via GSAP ScrollTrigger and Lenis (all motion respects `prefers-reduced-motion`).
 
 ```
 npm install

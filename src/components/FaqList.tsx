@@ -1,29 +1,30 @@
 import { useState } from "react";
 import type { Faq } from "@/lib/faq";
+import { Avatar, Hash } from "./Icons";
 
 export function FaqList({ items }: { items: Faq[] }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="border-t border-ink">
+    <div className="space-y-3">
       {items.map((f, i) => {
         const isOpen = open === i;
         return (
-          <div key={f.q} className="border-b border-ink">
+          <div key={f.q} className={`rounded-2xl border bg-panel transition-colors ${isOpen ? "border-blurple" : "border-line"}`}>
             <h3>
-              <button
-                className="flex w-full items-center justify-between gap-6 py-6 text-left text-xl font-medium"
-                aria-expanded={isOpen} aria-controls={`faq-${i}`}
-                onClick={() => setOpen(isOpen ? null : i)}
-              >
-                {f.q}
-                <span aria-hidden className="relative block h-4 w-4 shrink-0">
-                  <i className="absolute left-0 top-1/2 h-px w-full bg-ink" />
-                  <i className="absolute left-1/2 top-0 h-full w-px bg-ink transition-transform duration-300" style={{ transform: isOpen ? "scaleY(0)" : "none" }} />
-                </span>
+              <button className="flex w-full items-center gap-3 px-5 py-4 text-left font-display text-lg font-bold" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? null : i)}>
+                <Hash className={`shrink-0 transition-all duration-300 ${isOpen ? "rotate-12 text-blurple" : "text-mute"}`} />
+                <span className="flex-1">{f.q}</span>
+                <span aria-hidden className={`text-2xl leading-none text-mute transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}>+</span>
               </button>
             </h3>
             <div id={`faq-${i}`} className="faq-panel" data-open={isOpen} role="region">
-              <div><p className="pb-7 pr-10 max-w-2xl text-mute">{f.a}</p></div>
+              <div>
+                <div className="flex gap-3 px-5 pb-5">
+                  <Avatar size={36}>R</Avatar>
+                  <div><div className="flex items-center gap-2"><span className="font-display font-bold">RoBuy</span><span className="rounded bg-blurple px-1.5 py-px text-[10px] font-bold uppercase text-white">Bot</span></div>
+                    <p className="max-w-2xl text-mute">{f.a}</p></div>
+                </div>
+              </div>
             </div>
           </div>
         );

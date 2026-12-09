@@ -20,3 +20,9 @@ Import this repo as-is. To enable sign-in, orders and the dashboard, connect Sup
 Sign-up requires a Roblox username. The browser can't call Roblox directly (CORS), so `supabase/functions/verify-roblox`
 asks Roblox's public users API and returns the account's id, display name and avatar. In Lovable it deploys with the Supabase
 integration. The verified id/name are saved in the user's metadata and copied into `profiles` by the migration's trigger.
+
+## Admin panel
+
+`/admin` lists every order and lets you change its status. It asks for an access code, which is checked
+by the `admin-orders` edge function against the `ADMIN_CODE` secret (Supabase > Edge Functions > Secrets).
+The code is never stored in the repo or the browser bundle.

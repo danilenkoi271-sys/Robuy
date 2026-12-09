@@ -115,7 +115,7 @@ export { gsap, ScrollTrigger };
 
 
 export const COIN_SVG =
-  '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" fill-rule="evenodd" d="M12 1.2l9.4 5.4v10.8L12 22.8l-9.4-5.4V6.6zM12 4L5.1 8v8l6.9 4 6.9-4V8z"/><rect x="9" y="9" width="6" height="6" rx="1.3" fill="currentColor"/></svg>';
+  '<svg viewBox="5 5 90 90" width="100%" height="100%"><path fill="currentColor" fill-rule="evenodd" d="M44.00 8.10A12 12 0 0 1 56.00 8.10L83.29 23.85A12 12 0 0 1 89.29 34.25L89.29 65.75A12 12 0 0 1 83.29 76.15L56.00 91.90A12 12 0 0 1 44.00 91.90L16.71 76.15A12 12 0 0 1 10.71 65.75L10.71 34.25A12 12 0 0 1 16.71 23.85ZM47.50 14.33A5 5 0 0 1 52.50 14.33L79.64 30.00A5 5 0 0 1 82.14 34.33L82.14 65.67A5 5 0 0 1 79.64 70.00L52.50 85.67A5 5 0 0 1 47.50 85.67L20.36 70.00A5 5 0 0 1 17.86 65.67L17.86 34.33A5 5 0 0 1 20.36 30.00Z M46.50 21.50A7 7 0 0 1 53.50 21.50L72.93 32.72A7 7 0 0 1 76.43 38.78L76.43 61.22A7 7 0 0 1 72.93 67.28L53.50 78.50A7 7 0 0 1 46.50 78.50L27.07 67.28A7 7 0 0 1 23.57 61.22L23.57 38.78A7 7 0 0 1 27.07 32.72ZM40.36 40.36H59.64V59.64H40.36Z"/></svg>';
 
 /** Counts a euro/number value up from zero when it enters view. */
 export function CountUp({ to, format, className = "" }: { to: number; format: (n: number) => string; className?: string }) {

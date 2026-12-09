@@ -1,5 +1,6 @@
 import { Hero } from "@/components/Hero";
-import { Ticker } from "@/components/Ticker";
+import { Marquee } from "@/components/Marquee";
+import { PriceScroll } from "@/components/PriceScroll";
 import { Methods } from "@/components/Methods";
 import { Statement } from "@/components/Statement";
 import { How } from "@/components/How";
@@ -11,8 +12,9 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Ticker />
+      <Marquee />
       <Methods />
+      <PriceScroll />
       <Statement />
       <How />
       <Assurances />

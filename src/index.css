@@ -7,7 +7,7 @@
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body {
-    @apply bg-night text-snow font-sans antialiased overflow-x-hidden;
+    @apply text-snow font-sans antialiased overflow-x-hidden;
     font-size: 16.5px; line-height: 1.6; font-feature-settings: "cv11", "ss01";
   }
   /* film grain over everything keeps big dark areas from looking flat */
@@ -67,3 +67,21 @@
 .drift { animation: drift 5s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) { .faq-panel { transition: none; } .drift { animation: none; } }
+
+/* outlined display type for the marquee */
+.outline-text { color: transparent; -webkit-text-stroke: 1.5px rgba(243,244,250,.5); }
+.fill-text { color: #F3F4FA; }
+
+/* shimmer on the accent word */
+.sheen {
+  background: linear-gradient(105deg, #6C79FF 38%, #D4D8FF 50%, #6C79FF 62%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  animation: sheen 4.5s ease-in-out infinite;
+}
+@keyframes sheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -60% 0; } }
+
+/* token pile in the price scroller */
+.ptok { opacity: .1; transform: scale(.6) rotate(-20deg); transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
+.ptok.is-lit { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) { .sheen { animation: none; } }

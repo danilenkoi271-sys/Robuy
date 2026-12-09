@@ -1,8 +1,10 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { METHODS, eur, getMethod, num, quote } from "@/lib/pricing";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
+import type { RobloxUser } from "@/lib/roblox";
+import { RobloxField } from "@/components/RobloxField";
 import { Lines } from "@/lib/motion";
 
 const PAY = [
@@ -20,10 +22,16 @@ export default function Order() {
   const [id, setId] = useState(getMethod(method).id);
   const [amount, setAmount] = useState(sp.get("amount") || "1000");
   const [username, setUsername] = useState("");
+  const [rbx, setRbx] = useState<RobloxUser | null>(null);
   const [pay, setPay] = useState("cash");
   const [details, setDetails] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const saved = user?.user_metadata?.roblox_username as string | undefined;
+    if (saved) setUsername((u) => u || saved);
+  }, [user]);
 
   if (loading) return null;
   if (!user) return <Navigate to="/auth" replace />;
@@ -33,10 +41,10 @@ export default function Order() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!supabase || q.amount <= 0) return;
+    if (!supabase || q.amount <= 0 || !rbx) return;
     setBusy(true); setMsg("");
     const { error } = await supabase.from("orders").insert({
-      user_id: user!.id, method: m.id, roblox_username: username.trim(), amount: q.amount,
+      user_id: user!.id, method: m.id, roblox_username: rbx!.name, amount: q.amount,
       total_eur: Number(q.total.toFixed(2)), payment_method: pay, delivery_details: details || null,
     });
     setBusy(false);
@@ -58,8 +66,7 @@ export default function Order() {
               ))}
             </div>
           </fieldset>
-          <label className="block"><span className="label">Roblox username</span>
-            <input required value={username} onChange={(e) => setUsername(e.target.value)} className={field} /></label>
+          <RobloxField value={username} onChange={setUsername} onVerified={setRbx} />
           <label className="block"><span className="label">Robux amount</span>
             <input required inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className={field} /></label>
           <label className="block"><span className="label">Delivery details (gamepass link, game, notes)</span>
@@ -84,7 +91,7 @@ export default function Order() {
               <span className="text-mute">Total</span><span className="font-display text-5xl text-snow">{eur(q.total)}</span>
             </div>
             {msg && <p className="font-sans text-brick">{msg}</p>}
-            <button disabled={busy || q.amount <= 0} className="btn btn-ink w-full font-sans disabled:opacity-40">Place order</button>
+            <button disabled={busy || q.amount <= 0 || !rbx} className="btn btn-ink w-full font-sans disabled:opacity-40">Place order</button>
             <p className="font-sans text-[13px] text-mute">Payment is verified by a person before your order is marked paid. <Link to="/faq" className="underline">Details</Link></p>
           </div>
         </aside>

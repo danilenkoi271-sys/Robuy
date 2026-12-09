@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Calculator } from "./Calculator";
 import { Arrow, Check, Coin } from "./Icons";
-import { Lines, Reveal, gsap, reduced } from "@/lib/motion";
+import { Lines, Magnetic, Reveal, Tilt, gsap, reduced } from "@/lib/motion";
 
 const checks = ["Server-checked pricing", "Manual payment verification", "Private order history"];
 
@@ -50,13 +50,13 @@ export function Hero() {
             A clearer way to buy Robux
           </Reveal>
           <Lines as="h1" onLoad delay={0.1} className="display text-[clamp(44px,5.9vw,86px)]"
-            lines={["Buy Robux.", "Simple. Secure.", <em key="f">Fast.</em>]} />
+            lines={["Buy Robux.", "Simple. Secure.", <em key="f" className="sheen">Fast.</em>]} />
           <Reveal delay={0.7} className="mt-8 max-w-[33rem] text-lg text-mute">
             <p>Choose your delivery method, place your order, and track every step from your RoBuy dashboard. Clear pricing, human verification, no surprises.</p>
           </Reveal>
           <Reveal delay={0.85} className="mt-9 flex flex-wrap gap-3">
-            <Link to="/#methods" className="btn btn-ink">Choose a method <Arrow /></Link>
-            <Link to="/#how" className="btn btn-line">How it works</Link>
+            <Magnetic><Link to="/#methods" className="btn btn-ink">Choose a method <Arrow /></Link></Magnetic>
+            <Magnetic><Link to="/#how" className="btn btn-line">How it works</Link></Magnetic>
           </Reveal>
           <Reveal stagger={0.1} delay={1} y={12} className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[15px] font-medium text-snow/90">
             {checks.map((c) => (
@@ -66,7 +66,7 @@ export function Hero() {
         </div>
 
         <div className="relative lg:col-span-5">
-          <div className="hero-widget-in"><Calculator /></div>
+          <div className="hero-widget-in"><Tilt max={5}><Calculator /></Tilt></div>
           {/* floating status chips */}
           <div className="chip-1 absolute -top-7 left-10 hidden xl:block"><div className="chip drift flex items-center gap-2.5 rounded-2xl border border-white/10 bg-panel2/90 px-4 py-2.5 text-sm font-medium shadow-2xl backdrop-blur">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-ok/20 text-ok"><Check /></span>Payment verified</div></div>

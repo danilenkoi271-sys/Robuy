@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
 import { SmoothScroll, SpotlightEvents } from "@/lib/motion";
+import { FloatingTokens } from "@/components/FloatingTokens";
+import { CursorGlow } from "@/components/CursorGlow";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import Home from "@/pages/Home";
@@ -17,6 +19,8 @@ export default function App() {
       <AuthProvider>
         <SmoothScroll />
         <SpotlightEvents />
+        <FloatingTokens />
+        <CursorGlow />
         <Nav />
         <main>
           <Routes>

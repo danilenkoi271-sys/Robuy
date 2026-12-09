@@ -15,3 +15,8 @@ Import this repo as-is. To enable sign-in, orders and the dashboard, connect Sup
 ## Content to confirm
 - FAQ answers (`src/lib/faq.ts`) and Terms (`src/pages/Terms.tsx`) are written from the public site's wording; replace with your real policy.
 - Pricing lives in `src/lib/pricing.ts`. In-Game and Plus are treated as untaxed (receive = amount); B/T is amount × 0.7.
+
+## Roblox username check
+Sign-up requires a Roblox username. The browser can't call Roblox directly (CORS), so `supabase/functions/verify-roblox`
+asks Roblox's public users API and returns the account's id, display name and avatar. In Lovable it deploys with the Supabase
+integration. The verified id/name are saved in the user's metadata and copied into `profiles` by the migration's trigger.

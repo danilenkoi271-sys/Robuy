@@ -33,7 +33,7 @@ export function Methods() {
     const el = grid.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      gsap.from(".mwrap", { y: 80, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.12, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
+      gsap.from(".mwrap", { y: 90, opacity: 0, rotateX: -22, transformPerspective: 900, transformOrigin: "50% 100%", duration: 1.1, ease: "power3.out", stagger: 0.13, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
       gsap.from(".bar", { scaleX: 0, duration: 1.4, ease: "power3.out", stagger: 0.15, delay: 0.3, scrollTrigger: { trigger: el, start: "top 80%", once: true } });
       gsap.utils.toArray<HTMLElement>(".mwrap").forEach((w, i) =>
         gsap.fromTo(w, { y: i % 2 ? 36 : -12 }, { y: i % 2 ? -24 : 18, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } }));

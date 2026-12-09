@@ -1,23 +1,21 @@
-import { Coin } from "./Icons";
+import { Reveal } from "@/lib/motion";
 
-const items = ["Cash payments are primary", "Manual crypto verification", "Tracked from order to delivery"];
-const colors = ["bg-brick text-white", "bg-sky text-white", "bg-gold text-night"];
+const items = [
+  ["Cash payments", "are primary"],
+  ["Manual crypto", "verification"],
+  ["Tracked", "from order to delivery"],
+];
 
 export function Ticker() {
-  const row = [...items, ...items, ...items];
   return (
-    <div className="relative z-10 -my-2 -rotate-1 overflow-hidden" aria-label={items.join(". ")}>
-      <div className="marquee-track flex w-max font-display text-sm font-bold uppercase tracking-wider" aria-hidden>
-        {[0, 1].map((k) => (
-          <div key={k} className="flex shrink-0">
-            {row.map((t, i) => (
-              <span key={i} className={`flex items-center gap-3 px-8 py-3 ${colors[i % 3]}`}>
-                <Coin className="h-4 w-4" />{t}
-              </span>
-            ))}
+    <section className="border-y border-line bg-panel">
+      <Reveal stagger={0.12} y={16} className="wrap grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {items.map(([a, b]) => (
+          <div key={a} className="py-7 md:px-8 md:first:pl-0 md:last:pr-0">
+            <span className="text-lg font-semibold tracking-tight">{a}</span> <span className="text-lg text-mute">{b}</span>
           </div>
         ))}
-      </div>
-    </div>
+      </Reveal>
+    </section>
   );
 }

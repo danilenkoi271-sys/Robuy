@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Lines, gsap } from "@/lib/motion";
-import { Avatar, Check, Hash } from "./Icons";
+import { Check, Coin } from "./Icons";
 
 const steps = [
   { t: "Configure your order", d: "Choose a delivery method, verify the Roblox username, and enter your amount and delivery details." },
@@ -8,9 +8,11 @@ const steps = [
   { t: "Track every update", d: "Your dashboard shows payment verification, processing, and completion in one private timeline." },
 ];
 
-const Bot = () => (<><span className="font-display font-bold">RoBuy</span><span className="rounded bg-blurple px-1.5 py-px text-[10px] font-bold uppercase text-white">Bot</span></>);
+const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
+  <div className="flex items-center justify-between border-b border-line py-3.5 text-[15px]"><span className="text-mute">{k}</span><span className="font-medium">{v}</span></div>
+);
 
-/** A chat that plays itself as you scroll: each step posts its messages. */
+/** Pinned on desktop: scroll drives a single order card through its three states. */
 export function How() {
   const root = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
@@ -18,81 +20,88 @@ export function How() {
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const msgs = gsap.utils.toArray<HTMLElement>(".msg");
-      gsap.set(msgs.slice(1), { autoAlpha: 0, y: 40 });
+      gsap.set(".state", { autoAlpha: 0, y: 30 });
+      gsap.set(".state-0", { autoAlpha: 1, y: 0 });
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: root.current, start: "top top", end: "+=2600", pin: true, scrub: 0.6, anticipatePin: 1,
-          onUpdate: (s) => setStep(s.progress < 0.36 ? 0 : s.progress < 0.7 ? 1 : 2),
+          trigger: root.current, start: "top top", end: "+=2200", pin: true, scrub: 0.7, anticipatePin: 1,
+          onUpdate: (s) => setStep(s.progress < 0.36 ? 0 : s.progress < 0.68 ? 1 : 2),
         },
       });
-      msgs.slice(1).forEach((m, i) => tl.to(m, { autoAlpha: 1, y: 0, duration: 1, ease: "back.out(1.6)" }, (i + 1) * 1.1));
-      tl.fromTo(".typing", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 3.6)
-        .to(".typing", { autoAlpha: 0, duration: 0.3 }, 4.3);
-      tl.fromTo(".fill", { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "none", transformOrigin: "left" }, 5.0);
-      tl.fromTo(".react", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(3)" }, 6.4);
-      tl.to({}, { duration: 0.6 });
+      tl.to(".prog", { scaleY: 1, ease: "none", duration: 3.4, transformOrigin: "top" }, 0);
+      tl.to(".state-0", { autoAlpha: 0, y: -30, duration: 0.4 }, 0.9).to(".state-1", { autoAlpha: 1, y: 0, duration: 0.4 }, 1.3);
+      tl.from(".pay-opt", { x: -20, opacity: 0, stagger: 0.12, duration: 0.4 }, 1.35);
+      tl.to(".pay-pick", { opacity: 1, scale: 1, duration: 0.4 }, 1.9);
+      tl.to(".state-1", { autoAlpha: 0, y: -30, duration: 0.4 }, 2.2).to(".state-2", { autoAlpha: 1, y: 0, duration: 0.4 }, 2.6);
+      tl.fromTo(".tl-fill", { scaleY: 0 }, { scaleY: 1, ease: "none", duration: 0.8, transformOrigin: "top" }, 2.65);
+      tl.from(".tl-item", { opacity: 0.25, stagger: 0.25, duration: 0.3 }, 2.7);
+      tl.to({}, { duration: 0.2 });
     });
     mm.add("(max-width: 1023px), (prefers-reduced-motion: reduce)", () => {
-      gsap.utils.toArray<HTMLElement>(".msg").forEach((m) =>
-        gsap.from(m, { y: 30, autoAlpha: 0, duration: 0.7, ease: "back.out(1.6)", scrollTrigger: { trigger: m, start: "top 90%", once: true } }));
+      gsap.set(".state", { clearProps: "all" });
       setStep(2);
     });
     return () => mm.revert();
   }, []);
 
   return (
-    <section id="how" ref={root} className="relative bg-panel lg:flex lg:h-screen lg:items-center">
-      <div className="wrap grid gap-12 py-24 lg:grid-cols-12 lg:py-0">
-        <div className="lg:col-span-5">
-          <div className="label mb-5">From checkout to delivery</div>
-          <Lines className="display text-5xl md:text-7xl" lines={["Three steps.", <em key="o">One clear status.</em>]} />
-          <ol className="mt-10 space-y-3">
+    <section id="how" ref={root} className="bg-snow text-white lg:flex lg:h-screen lg:items-center">
+      <div className="wrap grid items-center gap-14 py-24 lg:grid-cols-12 lg:py-0">
+        <div className="lg:col-span-6">
+          <div className="mb-4 text-[13px] font-medium text-white/50">From checkout to delivery</div>
+          <Lines className="display text-[clamp(38px,5vw,64px)]" lines={["Three steps.", <span key="o" className="text-[#8c96ff]">One clear status.</span>]} />
+          <div className="relative mt-12 pl-8">
+            <div className="absolute bottom-2 left-[7px] top-2 w-px bg-white/15"><div className="prog h-full w-full origin-top scale-y-0 bg-[#8c96ff]" /></div>
             {steps.map((s, i) => (
-              <li key={s.t} className={`flex gap-4 rounded-2xl p-4 transition-all duration-500 ${step === i ? "bg-night shadow-[0_5px_0_#111214] lg:translate-x-3" : "opacity-50"}`}>
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg font-display text-lg font-black transition-colors duration-500 ${step >= i ? "bg-blurple text-white" : "bg-line text-mute"}`}>{i + 1}</span>
-                <div><h3 className="font-display text-lg font-bold">{s.t}</h3><p className="text-[15px] text-mute">{s.d}</p></div>
-              </li>
+              <div key={s.t} className={`relative pb-9 transition-opacity duration-500 last:pb-0 ${step >= i ? "opacity-100" : "opacity-35"}`}>
+                <span className={`absolute -left-8 top-1.5 h-[15px] w-[15px] rounded-full border-2 transition-colors duration-500 ${step >= i ? "border-[#8c96ff] bg-[#8c96ff]" : "border-white/30 bg-snow"}`} />
+                <h3 className="text-xl font-semibold tracking-tight">{s.t}</h3>
+                <p className="mt-1.5 max-w-md text-[15px] text-white/60">{s.d}</p>
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
 
-        <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel2 shadow-[0_10px_0_#111214]">
-            <div className="flex h-12 items-center gap-2 border-b border-night bg-night/40 px-4"><Hash className="text-mute" /><span className="font-display font-bold">your-order</span></div>
-            <div className="flex min-h-[500px] flex-col gap-5 p-5 text-[15px]">
-              <div className="msg flex gap-3">
-                <Avatar color="#23A55A">Y</Avatar>
-                <div><div className="font-display font-bold">you</div>
-                  <p className="rounded bg-night/60 px-2 py-1 font-display text-sm"><span className="text-blurple">/order</span> robux:10000 method:B/T</p></div>
+        <div className="lg:col-span-6">
+          <div className="relative rounded-3xl bg-white p-7 text-snow shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)] md:p-8 lg:h-[470px]">
+            {/* 1 · configure */}
+            <div className="state state-0 mb-8 lg:absolute lg:inset-7 lg:mb-0 md:lg:inset-8">
+              <div className="label mb-1">Step 1 · Configure</div>
+              <h4 className="text-2xl font-semibold tracking-tight">Order summary</h4>
+              <div className="mt-5">
+                <Row k="Method" v="Before Tax · B/T" />
+                <Row k="Roblox username" v={<span className="inline-flex items-center gap-1.5">builder_01 <Check className="text-ok" /></span>} />
+                <Row k="Amount" v={<span className="inline-flex items-center gap-1.5"><Coin className="h-4 w-4 text-blurple" />10,000 R$</span>} />
+                <Row k="You receive" v="7,000 R$" />
+                <div className="flex items-end justify-between pt-5"><span className="text-mute">Total</span><span className="text-4xl font-semibold tracking-tight">€50.00</span></div>
               </div>
-              <div className="msg flex gap-3">
-                <Avatar>R</Avatar>
-                <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><Bot /></div>
-                  <div className="mt-1 rounded-md border-l-4 border-blurple bg-panel p-3"><b>Order created.</b> <span className="text-mute">Username verified. Amount and delivery details saved.</span></div></div>
-              </div>
-              <div className="msg flex gap-3">
-                <Avatar color="#23A55A">Y</Avatar>
-                <div><div className="font-display font-bold">you</div><p>Paying with cash + my RoBuy balance.</p></div>
-              </div>
-              <div className="msg flex gap-3">
-                <Avatar color="#ED4245">S</Avatar>
-                <div><div className="flex items-center gap-2"><span className="font-display font-bold text-brick">staff</span><span className="rounded bg-line px-1.5 py-px text-[10px] font-bold uppercase text-snow">Admin</span></div>
-                  <p>Receipt checked by hand. Marked paid <Check className="inline text-ok" /></p></div>
-              </div>
-              <div className="typing hidden items-center gap-2 text-sm text-mute lg:flex" aria-hidden>
-                <span className="flex gap-1">{[0, 1, 2].map((i) => <i key={i} className="dot h-2 w-2 rounded-full bg-mute" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>RoBuy is typing…
-              </div>
-              <div className="msg flex gap-3">
-                <Avatar>R</Avatar>
-                <div className="min-w-0 flex-1"><Bot />
-                  <div className="mt-1 rounded-md border-l-4 border-ok bg-panel p-3">
-                    <div className="label mb-2">Order status</div>
-                    <div className="mb-2 flex justify-between text-xs font-bold"><span>Payment verified</span><span>Processing</span><span>Completed</span></div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-night"><div className="fill h-full origin-left rounded-full bg-ok" /></div>
+            </div>
+            {/* 2 · pay */}
+            <div className="state state-1 mb-8 lg:absolute lg:inset-7 lg:mb-0 md:lg:inset-8">
+              <div className="label mb-1">Step 2 · Pay</div>
+              <h4 className="text-2xl font-semibold tracking-tight">Pay your way</h4>
+              <div className="mt-5 space-y-2.5">
+                {["Cash", "Cryptocurrency", "RoBuy balance", "Balance + another method"].map((p, i) => (
+                  <div key={p} className={`pay-opt flex items-center justify-between rounded-2xl border px-5 py-4 font-medium ${i === 0 ? "border-blurple bg-blurple/5" : "border-line"}`}>
+                    {p}
+                    {i === 0 && <span className="pay-pick grid h-6 w-6 scale-50 place-items-center rounded-full bg-blurple text-white opacity-0 lg:opacity-0"><Check /></span>}
+                    {i === 0 && <span className="pay-pick-m grid h-6 w-6 place-items-center rounded-full bg-blurple text-white lg:hidden"><Check /></span>}
                   </div>
-                  <span className="react mt-2 inline-flex items-center gap-1.5 rounded-lg border border-blurple bg-blurple/20 px-2 py-0.5 text-sm font-bold"><Check className="text-ok" /> 1</span>
-                </div>
+                ))}
+              </div>
+            </div>
+            {/* 3 · track */}
+            <div className="state state-2 lg:absolute lg:inset-7 md:lg:inset-8">
+              <div className="label mb-1">Step 3 · Track</div>
+              <h4 className="text-2xl font-semibold tracking-tight">Order status</h4>
+              <div className="relative mt-6 pl-9">
+                <div className="absolute bottom-3 left-[11px] top-3 w-0.5 bg-line"><div className="tl-fill h-full w-full origin-top bg-ok" /></div>
+                {[["Payment verified", "Receipt checked by an administrator"], ["Processing", "Your delivery is being prepared"], ["Completed", "Robux delivered to your account"]].map(([a, b]) => (
+                  <div key={a} className="tl-item relative pb-7 last:pb-0">
+                    <span className="absolute -left-9 top-0.5 grid h-6 w-6 place-items-center rounded-full bg-ok text-white"><Check className="text-[13px]" /></span>
+                    <div className="font-semibold">{a}</div><div className="text-sm text-mute">{b}</div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

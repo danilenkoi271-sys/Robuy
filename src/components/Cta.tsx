@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { COIN_SVG, Magnetic, gsap, reduced } from "@/lib/motion";
+import { Arrow, Coin } from "./Icons";
+import { gsap, reduced } from "@/lib/motion";
 
 export function Cta() {
   const box = useRef<HTMLDivElement>(null);
@@ -8,12 +9,9 @@ export function Cta() {
     const el = box.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(el, { scale: 0.86, borderRadius: 120 }, { scale: 1, borderRadius: 40, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 40%", scrub: true } });
-      // Robux rain once the block is in view
-      gsap.fromTo(".rain", { y: -420, rotation: () => gsap.utils.random(-90, 90), opacity: 0 }, {
-        y: 520, opacity: 1, rotation: () => gsap.utils.random(-360, 360), duration: () => gsap.utils.random(2.2, 4), ease: "power1.in",
-        stagger: { each: 0.12, repeat: -1 }, repeat: -1, scrollTrigger: { trigger: el, start: "top 60%", toggleActions: "play pause resume pause" },
-      });
+      gsap.fromTo(el, { scale: 0.92, borderRadius: 80 }, { scale: 1, borderRadius: 36, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: true } });
+      gsap.to(".cta-mark-a", { rotate: 70, y: -60, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      gsap.to(".cta-mark-b", { rotate: -50, y: 60, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
     }, el);
     return () => ctx.revert();
   }, []);
@@ -21,17 +19,12 @@ export function Cta() {
   return (
     <section className="pb-24 md:pb-32">
       <div className="wrap">
-        <div ref={box} className="relative overflow-hidden rounded-[40px] bg-blurple px-6 py-24 text-center text-white shadow-[0_14px_0_#3b44a8] md:py-36">
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            {Array.from({ length: 22 }).map((_, i) => (
-              <span key={i} className="rain absolute top-0 block h-7 w-7 opacity-0" style={{ left: `${(i * 4.7 + 3) % 96}%` }} dangerouslySetInnerHTML={{ __html: COIN_SVG }} />
-            ))}
-          </div>
-          <h2 className="display relative text-6xl md:text-[96px]">Ready when you are.</h2>
-          <p className="relative mx-auto mt-7 max-w-xl text-lg text-white/85">Pick a delivery method and see your exact total before creating an account or placing an order.</p>
-          <Magnetic className="relative mt-10 inline-block">
-            <Link to="/#methods" className="btn bg-white text-blurple hover:bg-snow" style={{ boxShadow: "0 5px 0 #b9bff9" }}>Choose a method <span aria-hidden>→</span></Link>
-          </Magnetic>
+        <div ref={box} className="relative overflow-hidden rounded-[36px] bg-blurple px-6 py-24 text-center text-white md:py-32">
+          <Coin className="cta-mark-a pointer-events-none absolute -left-24 -top-24 h-96 w-96 text-white/10" />
+          <Coin className="cta-mark-b pointer-events-none absolute -bottom-32 -right-20 h-[26rem] w-[26rem] text-white/10" />
+          <h2 className="display relative text-[clamp(44px,7vw,96px)]">Ready when you are.</h2>
+          <p className="relative mx-auto mt-6 max-w-xl text-lg text-white/80">Pick a delivery method and see your exact total before creating an account or placing an order.</p>
+          <Link to="/#methods" className="btn relative mt-10 bg-white text-snow hover:bg-snow hover:text-white">Choose a method <Arrow /></Link>
         </div>
       </div>
     </section>

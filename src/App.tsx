@@ -1,0 +1,35 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "@/lib/auth";
+import { SmoothScroll } from "@/lib/motion";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
+import Home from "@/pages/Home";
+import Faq from "@/pages/Faq";
+import Terms from "@/pages/Terms";
+import Auth from "@/pages/Auth";
+import Order from "@/pages/Order";
+import Dashboard from "@/pages/Dashboard";
+import NotFound from "@/pages/NotFound";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <SmoothScroll />
+        <Nav />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/faq" element={<Faq />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/order/:method?" element={<Order />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

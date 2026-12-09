@@ -1,0 +1,17 @@
+# RoBuy
+
+Vite + React + TypeScript + Tailwind. Scroll motion via GSAP ScrollTrigger and Lenis (both respect `prefers-reduced-motion`).
+
+```
+npm install
+npm run dev     # http://localhost:8080
+npm run build
+```
+
+## Lovable
+Import this repo as-is. To enable sign-in, orders and the dashboard, connect Supabase and apply
+`supabase/migrations/20260101000000_orders.sql`. Without it the landing page, calculator and FAQ work; auth shows a "not connected" notice.
+
+## Content to confirm
+- FAQ answers (`src/lib/faq.ts`) and Terms (`src/pages/Terms.tsx`) are written from the public site's wording; replace with your real policy.
+- Pricing lives in `src/lib/pricing.ts`. In-Game and Plus are treated as untaxed (receive = amount); B/T is amount × 0.7.

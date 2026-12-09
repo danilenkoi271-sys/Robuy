@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: theme(colors.paper); }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  ::selection { background: theme(colors.flame); color: theme(colors.paper); }
+  :focus-visible { outline: 2px solid theme(colors.flame); outline-offset: 3px; }
+  input { font: inherit; }
+}
+
+@layer components {
+  .label { @apply font-mono text-[11px] uppercase tracking-[0.14em] text-mute; }
+  .wrap { @apply mx-auto w-full max-w-[1280px] px-5 md:px-10; }
+  .display { @apply font-display font-normal tracking-[-0.02em]; line-height: 0.95; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-medium transition-colors duration-200;
+  }
+  .btn-ink { @apply bg-ink text-paper hover:bg-flame; }
+  .btn-line { @apply border border-ink text-ink hover:bg-ink hover:text-paper; }
+}
+
+/* line-mask reveal helper: GSAP animates the inner span */
+.mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.mask > span { display: inline-block; will-change: transform; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 38s linear infinite; }
+
+.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s cubic-bezier(.2,.7,.2,1); }
+.faq-panel[data-open="true"] { grid-template-rows: 1fr; }
+.faq-panel > div { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .faq-panel { transition: none; }
+}

@@ -19,12 +19,12 @@ export function Cta() {
   return (
     <section className="pb-24 md:pb-32">
       <div className="wrap">
-        <div ref={box} className="relative overflow-hidden rounded-[36px] bg-blurple px-6 py-24 text-center text-white md:py-32">
+        <div ref={box} className="relative overflow-hidden rounded-[36px] bg-blurple bg-[radial-gradient(ellipse_at_top,#8c96ff_0%,#6C79FF_45%,#5461F0_100%)] px-6 py-24 text-center text-white md:py-32">
           <Coin className="cta-mark-a pointer-events-none absolute -left-24 -top-24 h-96 w-96 text-white/10" />
           <Coin className="cta-mark-b pointer-events-none absolute -bottom-32 -right-20 h-[26rem] w-[26rem] text-white/10" />
           <h2 className="display relative text-[clamp(44px,7vw,96px)]">Ready when you are.</h2>
           <p className="relative mx-auto mt-6 max-w-xl text-lg text-white/80">Pick a delivery method and see your exact total before creating an account or placing an order.</p>
-          <Link to="/#methods" className="btn relative mt-10 bg-white text-snow hover:bg-snow hover:text-white">Choose a method <Arrow /></Link>
+          <Link to="/#methods" className="btn relative mt-10 bg-night text-snow hover:bg-white hover:text-night">Choose a method <Arrow /></Link>
         </div>
       </div>
     </section>

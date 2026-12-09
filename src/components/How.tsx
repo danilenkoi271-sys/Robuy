@@ -45,25 +45,26 @@ export function How() {
   }, []);
 
   return (
-    <section id="how" ref={root} className="bg-snow text-white lg:flex lg:h-screen lg:items-center">
-      <div className="wrap grid items-center gap-14 py-24 lg:grid-cols-12 lg:py-0">
+    <section id="how" ref={root} className="relative overflow-hidden border-y border-line bg-panel/50 lg:flex lg:h-screen lg:items-center">
+      <div aria-hidden className="pointer-events-none absolute -left-40 top-1/4 h-[480px] w-[480px] rounded-full bg-blurple/15 blur-[120px]" />
+      <div className="wrap relative grid items-center gap-14 py-24 lg:grid-cols-12 lg:py-0">
         <div className="lg:col-span-6">
-          <div className="mb-4 text-[13px] font-medium text-white/50">From checkout to delivery</div>
-          <Lines className="display text-[clamp(38px,5vw,64px)]" lines={["Three steps.", <span key="o" className="text-[#8c96ff]">One clear status.</span>]} />
+          <div className="eyebrow mb-5">From checkout to delivery</div>
+          <Lines className="display text-[clamp(38px,5vw,64px)]" lines={["Three steps.", <span key="o" className="text-blurple">One clear status.</span>]} />
           <div className="relative mt-12 pl-8">
-            <div className="absolute bottom-2 left-[7px] top-2 w-px bg-white/15"><div className="prog h-full w-full origin-top scale-y-0 bg-[#8c96ff]" /></div>
+            <div className="absolute bottom-2 left-[7px] top-2 w-px bg-white/10"><div className="prog h-full w-full origin-top scale-y-0 bg-blurple shadow-[0_0_12px_#6C79FF]" /></div>
             {steps.map((s, i) => (
               <div key={s.t} className={`relative pb-9 transition-opacity duration-500 last:pb-0 ${step >= i ? "opacity-100" : "opacity-35"}`}>
-                <span className={`absolute -left-8 top-1.5 h-[15px] w-[15px] rounded-full border-2 transition-colors duration-500 ${step >= i ? "border-[#8c96ff] bg-[#8c96ff]" : "border-white/30 bg-snow"}`} />
+                <span className={`absolute -left-8 top-1.5 h-[15px] w-[15px] rounded-full border-2 transition-colors duration-500 ${step >= i ? "border-blurple bg-blurple shadow-[0_0_14px_#6C79FF]" : "border-white/25 bg-night"}`} />
                 <h3 className="text-xl font-semibold tracking-tight">{s.t}</h3>
-                <p className="mt-1.5 max-w-md text-[15px] text-white/60">{s.d}</p>
+                <p className="mt-1.5 max-w-md text-[15px] text-mute">{s.d}</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="lg:col-span-6">
-          <div className="relative rounded-3xl bg-white p-7 text-snow shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)] md:p-8 lg:h-[470px]">
+          <div className="spot relative rounded-3xl border border-line bg-panel p-7 shadow-[0_40px_100px_-30px_rgba(108,121,255,.35)] md:p-8 lg:h-[470px]">
             {/* 1 · configure */}
             <div className="state state-0 mb-8 lg:absolute lg:inset-7 lg:mb-0 md:lg:inset-8">
               <div className="label mb-1">Step 1 · Configure</div>
@@ -82,7 +83,7 @@ export function How() {
               <h4 className="text-2xl font-semibold tracking-tight">Pay your way</h4>
               <div className="mt-5 space-y-2.5">
                 {["Cash", "Cryptocurrency", "RoBuy balance", "Balance + another method"].map((p, i) => (
-                  <div key={p} className={`pay-opt flex items-center justify-between rounded-2xl border px-5 py-4 font-medium ${i === 0 ? "border-blurple bg-blurple/5" : "border-line"}`}>
+                  <div key={p} className={`pay-opt flex items-center justify-between rounded-2xl border px-5 py-4 font-medium ${i === 0 ? "border-blurple bg-blurple/10" : "border-line"}`}>
                     {p}
                     {i === 0 && <span className="pay-pick grid h-6 w-6 scale-50 place-items-center rounded-full bg-blurple text-white opacity-0 lg:opacity-0"><Check /></span>}
                     {i === 0 && <span className="pay-pick-m grid h-6 w-6 place-items-center rounded-full bg-blurple text-white lg:hidden"><Check /></span>}

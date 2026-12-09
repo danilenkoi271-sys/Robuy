@@ -12,7 +12,7 @@ export function FaqList({ items }: { items: Faq[] }) {
             <h3>
               <button className="flex w-full items-center justify-between gap-6 py-6 text-left text-lg font-semibold tracking-tight" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? null : i)}>
                 {f.q}
-                <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-all duration-300 ${isOpen ? "rotate-45 bg-snow text-white" : "bg-panel"}`}>+</span>
+                <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-all duration-300 ${isOpen ? "rotate-45 bg-blurple text-white" : "bg-white/[0.06]"}`}>+</span>
               </button>
             </h3>
             <div id={`faq-${i}`} className="faq-panel" data-open={isOpen} role="region">

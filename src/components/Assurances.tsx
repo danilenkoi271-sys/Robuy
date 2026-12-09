@@ -22,10 +22,10 @@ export function Assurances() {
   }, []);
   return (
     <section className="py-28 md:py-36">
-      <div ref={el} className="wrap grid gap-12 md:grid-cols-3 md:gap-10">
+      <div ref={el} className="wrap grid gap-12 md:grid-cols-3 md:gap-5">
         {items.map((i, n) => (
-          <div key={i.t} className="as">
-            <div className="as-rule h-px w-full bg-snow" />
+          <div key={i.t} className="as spot rounded-3xl border border-line bg-panel p-7">
+            <div className="as-rule h-px w-full bg-gradient-to-r from-blurple to-transparent" />
             <div className="as-in mt-5 text-sm font-medium tabular-nums text-blurple">0{n + 1}</div>
             <h3 className="as-in mt-8 text-2xl font-semibold leading-snug tracking-tight">{i.t}</h3>
             <p className="as-in mt-3 text-mute">{i.d}</p>

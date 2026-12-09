@@ -30,7 +30,7 @@ export function Nav() {
   useEffect(() => setOpen(false), [loc.pathname, loc.hash]);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : ""} ${solid || open ? "border-b border-line bg-white/85 backdrop-blur-md" : "border-b border-transparent"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : ""} ${solid || open ? "border-b border-line bg-night/70 backdrop-blur-xl" : "border-b border-transparent"}`}>
       <div className="wrap flex h-[72px] items-center justify-between">
         <Link to="/" aria-label="RoBuy home"><Logo /></Link>
         <nav className="hidden items-center gap-9 text-[15px] font-medium md:flex">

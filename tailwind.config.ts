@@ -1,22 +1,22 @@
 import type { Config } from "tailwindcss";
 
 // Token names are kept from the earlier build so the account/order pages keep working;
-// the values are the light, fintech palette.
+// the values are the dark fintech palette.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        night: "#FFFFFF",   // page background
-        panel: "#F5F6F9",   // soft surface
-        panel2: "#ECEEF3",  // hover surface
-        line: "#E4E6EC",    // hairlines
-        snow: "#0D0E1A",    // primary text
-        mute: "#667085",    // secondary text
-        blurple: "#5865F2", // brand accent
-        blurple2: "#4350D8",
-        ok: "#12A150",
-        brick: "#D92D20",
+        night: "#07070D",   // page background
+        panel: "#0F1019",   // card surface
+        panel2: "#181A2B",  // raised surface
+        line: "#222438",    // hairlines
+        snow: "#F3F4FA",    // primary text
+        mute: "#8D92AB",    // secondary text
+        blurple: "#6C79FF", // brand accent
+        blurple2: "#5461F0",
+        ok: "#2BD98A",
+        brick: "#FF6B6B",
         gold: "#F5B800",
         sky: "#0D69AC",
       },

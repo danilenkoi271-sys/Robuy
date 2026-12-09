@@ -133,3 +133,42 @@ export function CountUp({ to, format, className = "" }: { to: number; format: (n
   }, [to]);
   return <span ref={ref} className={className}>{format(to)}</span>;
 }
+
+/** Feeds pointer position into every .spot card (for the spotlight border). */
+export function SpotlightEvents() {
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest?.(".spot") as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--x", e.clientX - r.left + "px");
+      el.style.setProperty("--y", e.clientY - r.top + "px");
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => document.removeEventListener("pointermove", move);
+  }, []);
+  return null;
+}
+
+/** Statement whose words light up one by one as you scroll through it. */
+export function ScrubWords({ text, className = "", accent = [] as string[] }: { text: string; className?: string; accent?: string[] }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reduced()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el.querySelectorAll(".w"), { opacity: 0.14 }, {
+        opacity: 1, ease: "none", stagger: 0.12,
+        scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: 0.5 },
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
+  return (
+    <p ref={ref} className={className}>
+      {text.split(" ").map((w, i) => (
+        <span key={i} className={`w inline-block ${accent.includes(w.replace(/[.,]/g, "")) ? "text-blurple" : ""}`}>{w}&nbsp;</span>
+      ))}
+    </p>
+  );
+}

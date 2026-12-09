@@ -1,6 +1,6 @@
 # RoBuy
 
-Vite + React + TypeScript + Tailwind. clean fintech look (light, one blurple accent). Scroll motion via GSAP ScrollTrigger and Lenis (all motion respects `prefers-reduced-motion`).
+Vite + React + TypeScript + Tailwind. dark fintech look (near-black, one blurple accent). Scroll motion via GSAP ScrollTrigger and Lenis (all motion respects `prefers-reduced-motion`).
 
 ```
 npm install

@@ -47,8 +47,8 @@ export function FloatingTokens() {
         const k = d < R ? (R - d) / R : 0;
         it.ox += (dx / d * k * 90 - it.ox) * 0.1;
         it.oy += (dy / d * k * 90 - it.oy) * 0.1;
-        const rot = t * s.spin * 18 * s.dir + sy * 0.04 * s.dir + vel * 1.6;
-        const flip = Math.sin(t * s.f * 1.4 + s.p) * 58 + vel * 2.2;
+        const rot = Math.sin(t * s.f * 0.7 + s.p) * 24 * s.dir + sy * 0.015 * s.dir + vel * 0.8;
+        const flip = Math.sin(t * s.f * 1.4 + s.p) * 30 + vel * 1.1;
         it.el.style.transform = `translate3d(${x + it.ox}px,${y + it.oy}px,0) rotate(${rot}deg) perspective(520px) rotateY(${flip}deg)`;
       }
     };
@@ -72,7 +72,7 @@ export function FloatingTokens() {
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         {BACK.map((s, i) => (
           <div key={i} ref={(el) => { back.current[i] = el; }} className="absolute left-0 top-0 will-change-transform"
-            style={{ width: 22 + s.depth * 46, height: 22 + s.depth * 46, opacity: 0.28 + s.depth * 0.5, filter: `blur(${Math.max(0, (0.7 - s.depth) * 3.5)}px) drop-shadow(0 0 14px rgba(245,184,0,.25))` }}>
+            style={{ width: 22 + s.depth * 46, height: 22 + s.depth * 46, opacity: 0.28 + s.depth * 0.5, filter: `blur(${Math.max(0, (0.6 - s.depth) * 3)}px) drop-shadow(0 0 14px rgba(245,184,0,.25))` }}>
             <Token className="h-full w-full" />
           </div>
         ))}
@@ -80,7 +80,7 @@ export function FloatingTokens() {
       <div aria-hidden className="pointer-events-none fixed inset-0 z-40 hidden overflow-hidden md:block">
         {FRONT.map((s, i) => (
           <div key={i} ref={(el) => { front.current[i] = el; }} className="absolute left-0 top-0 will-change-transform"
-            style={{ width: 70 + (s.depth - 1) * 120, height: 70 + (s.depth - 1) * 120, opacity: 0.85, filter: "blur(2.5px) drop-shadow(0 10px 30px rgba(245,184,0,.3))" }}>
+            style={{ width: 70 + (s.depth - 1) * 120, height: 70 + (s.depth - 1) * 120, opacity: 0.85, filter: "blur(1.2px) drop-shadow(0 10px 30px rgba(245,184,0,.3))" }}>
             <Token className="h-full w-full" />
           </div>
         ))}

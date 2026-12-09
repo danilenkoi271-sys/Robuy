@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Calculator } from "./Calculator";
+import { Token } from "./Token";
 import { Arrow, Check, Coin } from "./Icons";
-import { Lines, Magnetic, Reveal, Tilt, gsap, reduced } from "@/lib/motion";
+import { CountUp, Lines, Magnetic, Reveal, Tilt, gsap, reduced } from "@/lib/motion";
 
 const checks = ["Server-checked pricing", "Manual payment verification", "Private order history"];
 
@@ -58,7 +59,16 @@ export function Hero() {
             <Magnetic><Link to="/#methods" className="btn btn-ink">Choose a method <Arrow /></Link></Magnetic>
             <Magnetic><Link to="/#how" className="btn btn-line">How it works</Link></Magnetic>
           </Reveal>
-          <Reveal stagger={0.1} delay={1} y={12} className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[15px] font-medium text-snow/90">
+          <Reveal delay={0.95} className="mt-10 flex items-center gap-4">
+            <Token className="h-11 w-11 shrink-0 drop-shadow-[0_0_18px_rgba(245,184,0,0.35)]" />
+            <div>
+              <div className="text-3xl font-semibold tracking-tight tabular-nums">
+                Over <CountUp to={45} format={(n) => Math.round(n) + "k+"} /> <span className="text-snow/90">Robux delivered</span>
+              </div>
+              <div className="text-sm text-mute">Delivered to real Roblox accounts</div>
+            </div>
+          </Reveal>
+          <Reveal stagger={0.1} delay={1} y={12} className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[15px] font-medium text-snow/90">
             {checks.map((c) => (
               <span key={c} className="inline-flex items-center gap-2"><Check className="text-ok" />{c}</span>
             ))}

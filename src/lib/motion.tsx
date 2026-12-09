@@ -115,7 +115,7 @@ export { gsap, ScrollTrigger };
 
 
 export const COIN_SVG =
-  '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" fill-rule="evenodd" d="M12 1.2l9.4 5.4v10.8L12 22.8l-9.4-5.4V6.6zM12 6.6l-4.7 2.7v5.4l4.7 2.7 4.7-2.7V9.3z"/></svg>';
+  '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" fill-rule="evenodd" d="M12 1.2l9.4 5.4v10.8L12 22.8l-9.4-5.4V6.6zM12 4L5.1 8v8l6.9 4 6.9-4V8z"/><rect x="9" y="9" width="6" height="6" rx="1.3" fill="currentColor"/></svg>';
 
 /** Counts a euro/number value up from zero when it enters view. */
 export function CountUp({ to, format, className = "" }: { to: number; format: (n: number) => string; className?: string }) {

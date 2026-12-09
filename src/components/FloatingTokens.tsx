@@ -48,7 +48,7 @@ export function FloatingTokens() {
         it.ox += (dx / d * k * 90 - it.ox) * 0.1;
         it.oy += (dy / d * k * 90 - it.oy) * 0.1;
         const rot = Math.sin(t * s.f * 0.7 + s.p) * 24 * s.dir + sy * 0.015 * s.dir + vel * 0.8;
-        const flip = Math.sin(t * s.f * 1.4 + s.p) * 30 + vel * 1.1;
+        const flip = Math.sin(t * s.f * 1.4 + s.p) * 42 + vel * 1.4;
         it.el.style.transform = `translate3d(${x + it.ox}px,${y + it.oy}px,0) rotate(${rot}deg) perspective(520px) rotateY(${flip}deg)`;
       }
     };

@@ -1,5 +1,6 @@
-const HEX = "M16 1 29 8.5v15L16 31 3 23.5v-15z";
-const HEX_IN = "M16 4.6 25.9 10.3v11.4L16 27.4 6.1 21.7V10.3z";
+// Pointy-top hexagons around (16,16): rim r=15, dark field r=11.7, square frame in the middle.
+const RIM = "M16 1 29 8.5v15L16 31 3 23.5v-15z";
+const FIELD = "M16 4.9 26.1 10.7v10.6L16 27.1 5.9 21.3V10.7z";
 
 /** Shared gradients for every <Token/>; render once near the app root. */
 export function TokenDefs() {
@@ -7,25 +8,27 @@ export function TokenDefs() {
     <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
       <defs>
         <linearGradient id="tokG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFE680" /><stop offset=".5" stopColor="#F2B000" /><stop offset="1" stopColor="#B77700" />
+          <stop offset="0" stopColor="#FFE9A0" /><stop offset=".45" stopColor="#F4B71A" /><stop offset="1" stopColor="#B87500" />
         </linearGradient>
-        <linearGradient id="tokF" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFD94D" /><stop offset="1" stopColor="#E09A00" />
+        <linearGradient id="tokD" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2e2000" /><stop offset="1" stopColor="#120c00" />
+        </linearGradient>
+        <linearGradient id="tokS" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFE08A" /><stop offset="1" stopColor="#C98A00" />
         </linearGradient>
       </defs>
     </svg>
   );
 }
 
-/** A gold Robux coin: hexagonal, rimmed, with R$ on the face. */
+/** The Robux mark in gold: hexagon rim, dark hexagonal field, rounded square frame. */
 export function Token({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg viewBox="0 0 32 32" className={className} style={style} aria-hidden focusable="false">
-      <path d={HEX} fill="url(#tokG)" stroke="#8a5600" strokeWidth=".8" strokeLinejoin="round" />
-      <path d={HEX_IN} fill="url(#tokF)" stroke="#9a6200" strokeOpacity=".7" strokeWidth=".9" strokeLinejoin="round" />
-      <path d="M16 1 29 8.5 16 16 3 8.5z" fill="#fff" fillOpacity=".22" />
-      <text x="16" y="20.6" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="800" fontSize="12.5" letterSpacing="-.6"
-        fill="#7a4a00" stroke="#fff" strokeOpacity=".35" strokeWidth=".35" paintOrder="stroke">R$</text>
+      <path d={RIM} fill="url(#tokG)" stroke="#7a4b00" strokeWidth=".7" strokeLinejoin="round" />
+      <path d="M16 2.6 27.6 9.3" stroke="#fff" strokeOpacity=".55" strokeWidth=".8" strokeLinecap="round" fill="none" />
+      <path d={FIELD} fill="url(#tokD)" stroke="#fff3c0" strokeOpacity=".28" strokeWidth=".6" strokeLinejoin="round" />
+      <rect x="10.6" y="10.6" width="10.8" height="10.8" rx="2.4" fill="url(#tokD)" stroke="url(#tokS)" strokeWidth="1.7" />
     </svg>
   );
 }

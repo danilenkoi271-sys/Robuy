@@ -25,7 +25,7 @@ export function Footer() {
           <ul className="space-y-3 text-mute">
             <li><Link className="hover:text-snow" to="/terms">Terms &amp; Conditions</Link></li>
             <li><Link className="hover:text-snow" to="/faq">Frequently asked questions</Link></li>
-            <li><a className="hover:text-snow" href="mailto:support@robuy.gg">support@robuy.gg</a></li>
+            <li><Link className="hover:text-snow" to="/support">Support tickets</Link></li>
             <li className="flex items-center gap-2">Discord: darthroshi.
               <button className="rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-snow hover:bg-panel2"
                 onClick={() => { navigator.clipboard?.writeText("darthroshi"); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>

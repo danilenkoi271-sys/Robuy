@@ -33,3 +33,12 @@ and Security (change the access code).
 - Prices live in `method_rates`, and a database trigger recomputes every new order's total from them.
 - Banned users are signed out on login and the database refuses their new orders.
 - Run both migrations in `supabase/migrations`.
+
+## Orders, balance, chat and support
+
+- Run all three migrations in `supabase/migrations` in order. Orders are created only through the `place_order` database
+  function, which checks bans and terms, recomputes the price, and deducts balance atomically. Cancelling an order refunds
+  the balance used, once.
+- Order flow: details (per method) + Terms checkbox, then payment (optional balance, cash or BTC/SOL/ETH/USDC/USDT with
+  the exact live amount). Crypto addresses are in `src/lib/crypto.ts`.
+- Each order has a chat; `/support` has general tickets. Both are answered from the admin panel (Orders chat, Support tab).

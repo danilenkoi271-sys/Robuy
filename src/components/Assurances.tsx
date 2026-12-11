@@ -4,7 +4,7 @@ import { gsap, reduced } from "@/lib/motion";
 const items = [
   { t: "Verification, not assumptions", d: "Crypto TXIDs and cash receipts are checked by an administrator before an order is marked paid." },
   { t: "Flexible balance payments", d: "Use your RoBuy wallet for all or part of an order. Every adjustment has a reason and transaction record." },
-  { t: "Human help when it matters", d: "Questions about an order? Contact support@robuy.gg with your unique RoBuy order ID." },
+  { t: "Human help when it matters", d: "Questions about an order? Message us in the chat on your order, or open a ticket from the Support page." },
 ];
 
 export function Assurances() {

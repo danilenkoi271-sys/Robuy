@@ -25,7 +25,7 @@ export const METHODS: Method[] = [
   { id: "ingame", no: "03", name: "In-Game", code: "IN-GAME", rate: 5, taxed: false,
     blurb: "A flexible delivery method coordinated directly inside your chosen Roblox game." },
   { id: "plus", no: "04", name: "Roblox Plus", code: "PLUS", rate: 8, taxed: false,
-    blurb: "A premium delivery option with the full requested amount and no gamepass link required." },
+    blurb: "A premium delivery option with the full amount requested, 0 pending time, and no gamepass link required." },
 ];
 
 export const getMethod = (id: string | undefined) => METHODS.find((m) => m.id === id) ?? METHODS[0];

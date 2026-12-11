@@ -1,19 +1,24 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { Thread, type Msg } from "@/components/Thread";
 import { METHODS, eur, getMethod, loadRates, num } from "@/lib/pricing";
 
 interface Order {
   id: string; user_id: string; method: string; roblox_username: string; amount: number; total_eur: number;
   payment_method: string; delivery_details: string | null; status: string; created_at: string;
+  details?: Record<string, string>; balance_used?: number; amount_due?: number; crypto?: string | null;
 }
+interface ChatMsg extends Msg { order_id: string }
+interface Ticket { id: string; user_id: string; subject: string; category: string; status: "open" | "closed"; created_at: string; updated_at: string }
+interface TMsg extends Msg { ticket_id: string }
 interface Ban { reason: string | null; banned_at: string }
-interface User { id: string; email: string | null; created_at: string; last_sign_in_at: string | null; roblox_username: string | null; ban: Ban | null }
+interface User { id: string; email: string | null; created_at: string; last_sign_in_at: string | null; roblox_username: string | null; balance: number; ban: Ban | null }
 
 const STATUSES = ["awaiting_payment", "verifying_payment", "processing", "completed", "cancelled"];
 const LABEL: Record<string, string> = {
   awaiting_payment: "Awaiting payment", verifying_payment: "Verifying payment", processing: "Processing", completed: "Completed", cancelled: "Cancelled",
 };
-const TABS = ["Overview", "Orders", "Pricing", "Users", "Security"] as const;
+const TABS = ["Overview", "Orders", "Support", "Pricing", "Users", "Security"] as const;
 type Tab = (typeof TABS)[number];
 const KEY = "robuy_admin_code";
 
@@ -52,13 +57,17 @@ export default function Admin() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [rates, setRates] = useState<Record<string, string>>({});
+  const [inbox, setInbox] = useState<ChatMsg[]>([]);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tmsgs, setTmsgs] = useState<TMsg[]>([]);
   const [toast, setToast] = useState("");
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2600); };
   const lock = useCallback(() => { sessionStorage.removeItem(KEY); setCode(""); setAuthed(false); setOrders([]); setUsers([]); }, []);
 
   const loadAll = useCallback(async (c: string) => {
-    const [o, u, r] = await Promise.all([call({ code: c, action: "list" }), call({ code: c, action: "users" }), call({ code: c, action: "rates" })]);
+    const [o, u, r, ib, tk] = await Promise.all([call({ code: c, action: "list" }), call({ code: c, action: "users" }), call({ code: c, action: "rates" }), call({ code: c, action: "inbox" }), call({ code: c, action: "tickets" })]);
+    setInbox(ib.messages ?? []); setTickets(tk.tickets ?? []); setTmsgs(tk.messages ?? []);
     setOrders(o.orders ?? []);
     setUsers(u.users ?? []);
     setRates(Object.fromEntries((r.rates ?? []).map((x: { method: string; rate_eur: number }) => [x.method, String(x.rate_eur)])));
@@ -123,17 +132,20 @@ export default function Admin() {
       </div>
 
       <div className="mt-8">
-        {tab === "Overview" && <Overview orders={orders} users={users} />}
-        {tab === "Orders" && <Orders orders={orders} users={users} onStatus={(id, status) => {
+        {tab === "Overview" && <Overview orders={orders} users={users} inbox={inbox} tickets={tickets} tmsgs={tmsgs} />}
+        {tab === "Orders" && <Orders orders={orders} users={users} inbox={inbox} code={code} onSent={() => loadAll(code)} onStatus={(id, status) => {
           setOrders((r) => r.map((o) => (o.id === id ? { ...o, status } : o)));
           act({ action: "set_status", id, status }, "Status updated", false);
         }} />}
+        {tab === "Support" && <SupportTab tickets={tickets} tmsgs={tmsgs} users={users} code={code} onChange={() => loadAll(code)}
+          onStatus={(id, status) => act({ action: "ticket_status", ticket_id: id, status }, status === "closed" ? "Ticket closed" : "Ticket reopened")} />}
         {tab === "Pricing" && <Pricing rates={rates} setRates={setRates} onSave={async (m) => {
           const ok = await act({ action: "set_rate", method: m, rate: Number(rates[m]) }, `${getMethod(m).name} price saved`);
           if (ok) loadRates();
         }} />}
         {tab === "Users" && <Users users={users} onBan={(u, reason) => act({ action: "ban", user_id: u.id, reason }, "User banned")}
-          onUnban={(u) => act({ action: "unban", user_id: u.id }, "User unbanned")} />}
+          onUnban={(u) => act({ action: "unban", user_id: u.id }, "User unbanned")}
+          onBalance={(u, delta, note) => act({ action: "adjust_balance", user_id: u.id, delta, note }, delta > 0 ? "Balance added" : "Balance removed")} />}
         {tab === "Security" && <Security onChange={async (next) => {
           const ok = await act({ action: "change_code", new_code: next }, "Access code changed", false);
           if (ok) { sessionStorage.setItem(KEY, next); setCode(next); }
@@ -146,7 +158,17 @@ export default function Admin() {
   );
 }
 
-function Overview({ orders, users }: { orders: Order[]; users: User[] }) {
+const lastBySender = (msgs: { sender: string; created_at: string }[]) => (msgs.length ? msgs[msgs.length - 1].sender : null);
+function awaitingOrders(inbox: ChatMsg[]) {
+  const by = new Map<string, ChatMsg[]>();
+  inbox.forEach((m) => by.set(m.order_id, [...(by.get(m.order_id) ?? []), m]));
+  return new Set([...by].filter(([, l]) => lastBySender(l) === "user").map(([id]) => id));
+}
+function awaitingTickets(tickets: Ticket[], tmsgs: TMsg[]) {
+  return tickets.filter((t) => t.status === "open" && lastBySender(tmsgs.filter((m) => m.ticket_id === t.id)) !== "admin").map((t) => t.id);
+}
+
+function Overview({ orders, users, inbox, tickets, tmsgs }: { orders: Order[]; users: User[]; inbox: ChatMsg[]; tickets: Ticket[]; tmsgs: TMsg[] }) {
   const s = useMemo(() => {
     const done = orders.filter((o) => o.status === "completed");
     const open = orders.filter((o) => ["awaiting_payment", "verifying_payment", "processing"].includes(o.status));
@@ -167,7 +189,9 @@ function Overview({ orders, users }: { orders: Order[]; users: User[] }) {
         <Stat label="Needs your attention" value={String(s.toVerify)} sub="payments waiting to be verified" />
         <Stat label="Open orders" value={String(s.open)} sub="not completed or cancelled" />
         <Stat label="Orders, last 24h" value={String(s.today)} />
-        <Stat label="Users" value={String(users.length)} />
+        <Stat label="Order chats awaiting reply" value={String(awaitingOrders(inbox).size)} sub="customer wrote last" />
+        <Stat label="Support tickets awaiting reply" value={String(awaitingTickets(tickets, tmsgs).length)} sub={`${tickets.filter((t) => t.status === "open").length} open`} />
+        <Stat label="Users" value={String(users.length)} sub={`${eur(users.reduce((a, u) => a + u.balance, 0))} in balances`} />
         <Stat label="Banned" value={String(s.banned)} />
       </div>
       <div>
@@ -186,8 +210,11 @@ function Overview({ orders, users }: { orders: Order[]; users: User[] }) {
   );
 }
 
-function Orders({ orders, users, onStatus }: { orders: Order[]; users: User[]; onStatus: (id: string, s: string) => void }) {
+function Orders({ orders, users, inbox, code, onSent, onStatus }: { orders: Order[]; users: User[]; inbox: ChatMsg[]; code: string; onSent: () => void; onStatus: (id: string, s: string) => void }) {
   const [filter, setFilter] = useState("all");
+  const [chat, setChat] = useState<string | null>(null);
+  const waiting = useMemo(() => awaitingOrders(inbox), [inbox]);
+  const counts = useMemo(() => { const m = new Map<string, number>(); inbox.forEach((x) => m.set(x.order_id, (m.get(x.order_id) ?? 0) + 1)); return m; }, [inbox]);
   const [q, setQ] = useState("");
   const email = useMemo(() => new Map(users.map((u) => [u.id, u.email ?? ""])), [users]);
   const shown = orders.filter((o) =>
@@ -215,12 +242,62 @@ function Orders({ orders, users, onStatus }: { orders: Order[]; users: User[]; o
             </div>
             <div className="font-mono text-sm">{num(o.amount)} R$ · {eur(o.total_eur)}</div>
             <div className="text-sm text-mute">
-              <div>Pays by {o.payment_method}</div>
-              {o.delivery_details && <div className="break-all">{o.delivery_details}</div>}
+              <div>{o.payment_method === "balance" ? "Paid with balance" : `Pays by ${o.payment_method}${o.crypto ? ` (${o.crypto})` : ""}`}</div>
+              {Number(o.balance_used) > 0 && <div>Balance used {eur(Number(o.balance_used))}</div>}
+              {o.amount_due !== undefined && <div className="text-snow">To collect: {eur(Number(o.amount_due))}</div>}
+              {o.details && Object.entries(o.details).map(([k, v]) => <div key={k} className="break-all"><span className="capitalize">{k.replace("_", " ")}</span>: <span className="text-snow">{v}</span></div>)}
             </div>
             <select value={o.status} onChange={(e) => onStatus(o.id, e.target.value)} className="rounded-xl border border-line bg-panel px-3 py-2 text-sm">
               {STATUSES.map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}
             </select>
+            <div className="md:col-span-4">
+              <button onClick={() => setChat(chat === o.id ? null : o.id)} className="text-sm text-blurple underline">
+                {chat === o.id ? "Hide chat" : `Chat (${counts.get(o.id) ?? 0})`}
+              </button>
+              {waiting.has(o.id) && <span className="ml-3 rounded-full bg-gold/20 px-2.5 py-0.5 text-xs font-semibold text-gold">Awaiting your reply</span>}
+              {chat === o.id && (
+                <Thread me="admin" className="mt-4 max-w-2xl" placeholder="Reply to the customer…"
+                  load={async () => (await call({ code, action: "order_thread", order_id: o.id })).messages as Msg[]}
+                  send={async (body) => { await call({ code, action: "order_reply", order_id: o.id, body }); onSent(); }} />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SupportTab({ tickets, tmsgs, users, code, onChange, onStatus }: { tickets: Ticket[]; tmsgs: TMsg[]; users: User[]; code: string; onChange: () => void; onStatus: (id: string, s: "open" | "closed") => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [f, setF] = useState<"open" | "closed" | "all">("open");
+  const who = useMemo(() => new Map(users.map((u) => [u.id, u.email ?? ""])), [users]);
+  const waiting = useMemo(() => new Set(awaitingTickets(tickets, tmsgs)), [tickets, tmsgs]);
+  const shown = tickets.filter((t) => f === "all" || t.status === f);
+  return (
+    <div>
+      <p className="max-w-xl text-mute">General support tickets from the Support page. Order questions arrive in each order's chat under Orders.</p>
+      <div className="mt-5 flex gap-2">
+        {(["open", "closed", "all"] as const).map((x) => (
+          <button key={x} onClick={() => setF(x)} className={`rounded-full border px-4 py-1.5 text-sm capitalize ${f === x ? "border-blurple bg-blurple/20" : "border-line text-mute"}`}>{x}</button>
+        ))}
+      </div>
+      <div className="mt-6 border-t border-line">
+        {shown.length === 0 && <p className="py-8 text-mute">No tickets.</p>}
+        {shown.map((t) => (
+          <div key={t.id} className="border-b border-line py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button onClick={() => setOpen(open === t.id ? null : t.id)} className="text-left">
+                <div className="font-semibold">{t.subject} {waiting.has(t.id) && <span className="ml-2 rounded-full bg-gold/20 px-2.5 py-0.5 text-xs text-gold">Awaiting reply</span>}</div>
+                <div className="text-sm text-mute">{who.get(t.user_id)} · {t.category} · #{t.id.slice(0, 8)} · {new Date(t.created_at).toLocaleDateString()}</div>
+              </button>
+              <button onClick={() => onStatus(t.id, t.status === "open" ? "closed" : "open")} className="btn btn-line !py-2 text-sm">{t.status === "open" ? "Close" : "Reopen"}</button>
+            </div>
+            {open === t.id && (
+              <Thread me="admin" className="mt-4 max-w-2xl" placeholder="Reply to the customer…"
+                load={async () => (await call({ code, action: "ticket_thread", ticket_id: t.id })).messages as Msg[]}
+                send={async (body) => { await call({ code, action: "ticket_reply", ticket_id: t.id, body }); onChange(); }} />
+            )}
           </div>
         ))}
       </div>
@@ -253,7 +330,10 @@ function Pricing({ rates, setRates, onSave }: { rates: Record<string, string>; s
   );
 }
 
-function Users({ users, onBan, onUnban }: { users: User[]; onBan: (u: User, reason: string) => void; onUnban: (u: User) => void }) {
+function Users({ users, onBan, onUnban, onBalance }: { users: User[]; onBan: (u: User, reason: string) => void; onUnban: (u: User) => void; onBalance: (u: User, delta: number, note: string) => void }) {
+  const [bal, setBal] = useState<User | null>(null);
+  const [amt, setAmt] = useState("");
+  const [note, setNote] = useState("");
   const [q, setQ] = useState("");
   const [target, setTarget] = useState<User | null>(null);
   const [reason, setReason] = useState("");
@@ -270,12 +350,36 @@ function Users({ users, onBan, onUnban }: { users: User[]; onBan: (u: User, reas
               <div className="text-sm text-mute">Roblox: {u.roblox_username ?? "—"} · joined {new Date(u.created_at).toLocaleDateString()}</div>
               {u.ban?.reason && <div className="text-sm text-brick">Reason: {u.ban.reason}</div>}
             </div>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-sm">Balance {eur(u.balance)}</span>
+              <button onClick={() => { setBal(u); setAmt(""); setNote(""); }} className="btn btn-line !py-2 text-sm">Adjust</button>
+            </div>
             {u.ban
               ? <button onClick={() => onUnban(u)} className="btn btn-line">Unban</button>
               : <button onClick={() => { setTarget(u); setReason(""); }} className="btn btn-line !text-brick">Ban</button>}
           </div>
         ))}
       </div>
+      {bal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={() => setBal(null)}>
+          <form onClick={(e) => e.stopPropagation()} className="card w-full max-w-md p-7"
+            onSubmit={(e) => { e.preventDefault(); const n = Number(amt); if (n) { onBalance(bal, n, note); setBal(null); } }}>
+            <h2 className="text-xl font-semibold">Balance for {bal.email}</h2>
+            <p className="mt-1 text-sm text-mute">Current balance {eur(bal.balance)}. Use a positive number to add, a negative number to remove.</p>
+            <div className="mt-5 flex gap-2">
+              {[10, 25, 50].map((n) => <button type="button" key={n} onClick={() => setAmt(String(n))} className="rounded-full border border-line px-3 py-1 text-sm">+{n}</button>)}
+              <button type="button" onClick={() => setAmt(String(-bal.balance))} className="rounded-full border border-line px-3 py-1 text-sm">Zero it</button>
+            </div>
+            <input autoFocus type="number" step="0.01" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Amount in € (e.g. 25 or -10)" className={`${field} mt-3`} />
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Reason (recorded in the ledger)" className={`${field} mt-3`} />
+            {Number(amt) < 0 && Math.abs(Number(amt)) > bal.balance && <p className="mt-2 text-sm text-brick">That's more than their balance.</p>}
+            <div className="mt-5 flex gap-3">
+              <button disabled={!Number(amt) || (Number(amt) < 0 && Math.abs(Number(amt)) > bal.balance)} className="btn btn-ink flex-1 disabled:opacity-50">{Number(amt) < 0 ? "Remove balance" : "Add balance"}</button>
+              <button type="button" onClick={() => setBal(null)} className="btn btn-line">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
       {target && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={() => setTarget(null)}>
           <form onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onBan(target, reason); setTarget(null); }} className="card w-full max-w-md p-7">

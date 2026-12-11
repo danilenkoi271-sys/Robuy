@@ -16,7 +16,7 @@ export const FAQS: Faq[] = [
   { q: "Where can I see my orders?",
     a: "Every order lives in your private dashboard with its full status timeline and order history. Only you can see it." },
   { q: "Who do I contact if something is wrong?",
-    a: "Email support@robuy.gg and include your unique RoBuy order ID. You can also reach us on Discord: darthroshi." },
+    a: "Open a support ticket from the Support page, or use the chat on your order for order questions, and include your unique RoBuy order ID. You can also reach us on Discord: darthroshi." },
   { q: "Is RoBuy affiliated with Roblox?",
     a: "No. RoBuy is not affiliated with or endorsed by Roblox Corporation." },
 ];

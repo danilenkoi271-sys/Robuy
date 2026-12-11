@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
     case "users": {
       const [{ data: list, error }, { data: profiles }, { data: bans }] = await Promise.all([
         db.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-        db.from("profiles").select("id, roblox_username, roblox_display_name"),
+        db.from("profiles").select("id, roblox_username, roblox_display_name, balance_eur"),
         db.from("bans").select("user_id, reason, banned_at"),
       ]);
       if (error) return json({ error: error.message }, 500);
@@ -112,6 +112,7 @@ Deno.serve(async (req) => {
         users: list.users.map((u) => ({
           id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at,
           roblox_username: p.get(u.id)?.roblox_username ?? null,
+          balance: Number(p.get(u.id)?.balance_eur ?? 0),
           ban: b.get(u.id) ?? null,
         })),
       });
@@ -130,6 +131,59 @@ Deno.serve(async (req) => {
     case "unban": {
       if (typeof body.user_id !== "string") return json({ error: "bad_request" }, 400);
       const { error } = await db.from("bans").delete().eq("user_id", body.user_id);
+      return error ? json({ error: error.message }, 500) : json({ ok: true });
+    }
+
+    case "adjust_balance": {
+      const delta = Number(body.delta);
+      if (typeof body.user_id !== "string" || !Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 100000) return json({ error: "bad_request" }, 400);
+      const { data, error } = await db.rpc("admin_adjust_balance", {
+        p_user: body.user_id, p_delta: Math.round(delta * 100) / 100, p_note: typeof body.note === "string" ? body.note : "",
+      });
+      if (error) return json({ error: /balance_eur_check/.test(error.message) ? "insufficient_balance" : error.message }, 400);
+      return json({ ok: true, balance: Number(data) });
+    }
+
+    // ---- Order chat ----
+    case "inbox": {
+      const { data, error } = await db.from("order_messages").select("*").order("created_at", { ascending: true }).limit(3000);
+      return error ? json({ error: error.message }, 500) : json({ messages: data });
+    }
+    case "order_thread": {
+      if (typeof body.order_id !== "string") return json({ error: "bad_request" }, 400);
+      const { data, error } = await db.from("order_messages").select("*").eq("order_id", body.order_id).order("created_at", { ascending: true });
+      return error ? json({ error: error.message }, 500) : json({ messages: data });
+    }
+    case "ticket_thread": {
+      if (typeof body.ticket_id !== "string") return json({ error: "bad_request" }, 400);
+      const { data, error } = await db.from("ticket_messages").select("*").eq("ticket_id", body.ticket_id).order("created_at", { ascending: true });
+      return error ? json({ error: error.message }, 500) : json({ messages: data });
+    }
+    case "order_reply": {
+      if (typeof body.order_id !== "string" || typeof body.body !== "string" || !body.body.trim()) return json({ error: "bad_request" }, 400);
+      const { error } = await db.from("order_messages").insert({ order_id: body.order_id, sender: "admin", body: body.body.trim().slice(0, 2000) });
+      return error ? json({ error: error.message }, 500) : json({ ok: true });
+    }
+
+    // ---- Support tickets ----
+    case "tickets": {
+      const [t, m] = await Promise.all([
+        db.from("tickets").select("*").order("updated_at", { ascending: false }).limit(500),
+        db.from("ticket_messages").select("*").order("created_at", { ascending: true }).limit(5000),
+      ]);
+      if (t.error || m.error) return json({ error: (t.error ?? m.error)!.message }, 500);
+      return json({ tickets: t.data, messages: m.data });
+    }
+    case "ticket_reply": {
+      if (typeof body.ticket_id !== "string" || typeof body.body !== "string" || !body.body.trim()) return json({ error: "bad_request" }, 400);
+      const { error } = await db.from("ticket_messages").insert({ ticket_id: body.ticket_id, sender: "admin", body: body.body.trim().slice(0, 4000) });
+      if (error) return json({ error: error.message }, 500);
+      await db.from("tickets").update({ updated_at: new Date().toISOString() }).eq("id", body.ticket_id);
+      return json({ ok: true });
+    }
+    case "ticket_status": {
+      if (typeof body.ticket_id !== "string" || !["open", "closed"].includes(String(body.status))) return json({ error: "bad_request" }, 400);
+      const { error } = await db.from("tickets").update({ status: body.status, updated_at: new Date().toISOString() }).eq("id", body.ticket_id);
       return error ? json({ error: error.message }, 500) : json({ ok: true });
     }
 

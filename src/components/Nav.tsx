@@ -7,6 +7,7 @@ const links = [
   { label: "Buy Robux", to: "/#methods" },
   { label: "How it works", to: "/#how" },
   { label: "FAQ", to: "/faq" },
+  { label: "Support", to: "/support" },
 ];
 
 export function Nav() {

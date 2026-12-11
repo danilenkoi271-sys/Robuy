@@ -23,6 +23,13 @@ integration. The verified id/name are saved in the user's metadata and copied in
 
 ## Admin panel
 
-`/admin` lists every order and lets you change its status. It asks for an access code, which is checked
-by the `admin-orders` edge function against the `ADMIN_CODE` secret (Supabase > Edge Functions > Secrets).
-The code is never stored in the repo or the browser bundle.
+`/admin` has five tabs: Overview (revenue, orders needing verification), Orders (search, filter, change status),
+Pricing (edit the per-1,000 R$ rate of each method; it goes live on the site immediately), Users (ban / unban with a reason)
+and Security (change the access code).
+
+- The access code is checked by the `admin-orders` edge function, never in the browser. The first code is the
+  `ADMIN_CODE` secret; once changed from the Security tab, the new code is stored hashed in `admin_settings` and the secret is ignored.
+- Five wrong guesses lock the panel for 15 minutes.
+- Prices live in `method_rates`, and a database trigger recomputes every new order's total from them.
+- Banned users are signed out on login and the database refuses their new orders.
+- Run both migrations in `supabase/migrations`.

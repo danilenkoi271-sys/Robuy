@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { METHODS, eur, getMethod, num, quote, type MethodId } from "@/lib/pricing";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { METHODS, eur, getMethod, num, quote, useRates, type MethodId } from "@/lib/pricing";
 import { Lines, gsap } from "@/lib/motion";
 import { Token } from "./Token";
 
@@ -7,6 +7,7 @@ const MIN = 1000, MAX = 50000;
 
 /** Pinned: your scroll is the slider. The amount climbs and the price, payout and token pile follow. */
 export function PriceScroll() {
+  const rv = useRates();
   const root = useRef<HTMLElement>(null);
   const big = useRef<HTMLDivElement>(null);
   const out = useRef<{ rate: HTMLElement | null; recv: HTMLElement | null; total: HTMLElement | null; tax: HTMLElement | null }>({ rate: null, recv: null, total: null, tax: null });
@@ -44,6 +45,9 @@ export function PriceScroll() {
     return () => mm.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Live prices arrived after first paint: refresh the numbers.
+  useEffect(() => { paint(last.current); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [rv]);
 
   const pick = (id: MethodId) => { methodRef.current = id; setMethod(id); paint(last.current); };
 

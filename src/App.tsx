@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth";
+import { loadRates } from "@/lib/pricing";
 import { SmoothScroll, SpotlightEvents } from "@/lib/motion";
 import { FloatingTokens } from "@/components/FloatingTokens";
 import { CursorGlow } from "@/components/CursorGlow";
@@ -15,6 +17,7 @@ import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/NotFound";
 
 export default function App() {
+  useEffect(() => { loadRates(); }, []);
   return (
     <BrowserRouter>
       <AuthProvider>

@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { METHODS, eur, getMethod, num, quote } from "@/lib/pricing";
+import { METHODS, eur, getMethod, num, quote, useRates } from "@/lib/pricing";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import type { RobloxUser } from "@/lib/roblox";
@@ -15,6 +15,7 @@ const PAY = [
 ];
 
 export default function Order() {
+  useRates();
   const { method } = useParams();
   const [sp] = useSearchParams();
   const { user, loading } = useAuth();

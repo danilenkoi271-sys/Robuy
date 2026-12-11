@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { METHODS, eur, getMethod, num, quote, type MethodId } from "@/lib/pricing";
+import { METHODS, eur, getMethod, num, quote, useRates, type MethodId } from "@/lib/pricing";
 import { useAuth } from "@/lib/auth";
 import { gsap, reduced } from "@/lib/motion";
 import { Arrow, Coin } from "./Icons";
@@ -17,6 +17,7 @@ function useTween(target: number) {
 }
 
 export function Calculator() {
+  useRates();
   const [id, setId] = useState<MethodId>("bt");
   const [raw, setRaw] = useState("10000");
   const { user } = useAuth();

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { METHODS, eur } from "@/lib/pricing";
+import { METHODS, eur, useRates } from "@/lib/pricing";
 import { CountUp, Lines, Reveal, gsap, reduced } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
 import { Arrow } from "./Icons";
@@ -26,6 +26,7 @@ const visual: Record<string, { keep: number; note: string }> = {
 };
 
 export function Methods() {
+  useRates();
   const { user } = useAuth();
   const grid = useRef<HTMLDivElement>(null);
 

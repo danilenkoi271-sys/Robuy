@@ -1,3 +1,6 @@
+import { useSyncExternalStore } from "react";
+import { supabase } from "./supabase";
+
 export type MethodId = "bt" | "at" | "ingame" | "plus";
 
 export interface Method {
@@ -37,3 +40,26 @@ export function quote(method: Method, amount: number) {
 export const eur = (n: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
 export const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
+
+/* ---- Live rates -----------------------------------------------------------
+ * The defaults above are used until public.method_rates loads (and when Supabase isn't connected).
+ * The admin panel edits that table; the server also recomputes every order total from it. */
+let version = 0;
+const subs = new Set<() => void>();
+const bump = () => { version++; subs.forEach((f) => f()); };
+
+export async function loadRates() {
+  if (!supabase) return;
+  const { data } = await supabase.from("method_rates").select("method, rate_eur");
+  if (!data?.length) return;
+  for (const r of data as { method: string; rate_eur: number }[]) {
+    const m = METHODS.find((x) => x.id === r.method);
+    if (m) m.rate = Number(r.rate_eur);
+  }
+  bump();
+}
+
+/** Re-renders the caller when live rates arrive. Returns a version number (usable as an effect dependency). */
+export function useRates() {
+  return useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => version);
+}

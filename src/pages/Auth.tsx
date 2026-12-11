@@ -14,7 +14,7 @@ export default function Auth() {
   const [rbx, setRbx] = useState<RobloxUser | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const { user } = useAuth();
+  const { user, banned } = useAuth();
   const nav = useNavigate();
 
   if (user) return <Navigate to="/dashboard" replace />;
@@ -61,6 +61,7 @@ export default function Auth() {
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></label>
         <label className="block"><span className="label">Password</span>
           <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={input} /></label>
+        {banned && <p role="alert" className="text-sm text-brick">Account banned: {banned}</p>}
         {msg && <p role="status" className="text-sm">{msg}</p>}
         <button disabled={!canSubmit} className="btn btn-ink w-full !py-4 disabled:cursor-not-allowed disabled:opacity-40">
           {mode === "in" ? "Sign in" : "Create account"}
